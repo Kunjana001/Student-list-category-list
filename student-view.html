@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Student Details</title>
+<meta name="theme-color" content="#2B2640" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon-192.png" />
+
+<!-- ── Inline critical CSS: renders the skeleton before any JS or external CSS loads ── -->
+<style>
+  /* Page-unique styles only — dcard/daction/toast/loader/skeleton
+     component styles have moved to css/components/cards.css,
+     buttons.css, and badges.css (loaded via <link> above). This block
+     keeps only what's specific to this page: theme token overrides,
+     the first-paint topbar (rendered before app.css/components load),
+     and the loading skeleton shimmer. */
+  :root { --theme:#2B2640; --accent:#6C5CE7; }
+  *,*::before,*::after { box-sizing:border-box; }
+  body { margin:0; font-family:'Inter',system-ui,sans-serif; background:#F0EEF8;
+         -webkit-font-smoothing:antialiased; }
+  /* Topbar — visible on very first paint, before preloaded CSS arrives */
+  .detail-topbar { display:flex; align-items:center; gap:.75rem; padding:.9rem 1rem;
+    background:var(--theme); color:#fff; position:sticky; top:0; z-index:10; }
+  .detail-topbar a { color:#fff; font-size:1.25rem; text-decoration:none;
+    padding:6px 8px; display:flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; touch-action:manipulation; }
+  .detail-topbar h1 { font-size:1.05rem; margin:0; font-weight:700; flex:1; }
+  /* ── Responsive #detail-card width scale (320 → 1280+, matches
+     css/breakpoints.css on the shell pages). Kept page-local since this
+     page's own #detail-card base width (in cards.css) differs slightly
+     from the shell pages it's tracking. ── */
+  @media (max-width: 389px) {
+    #detail-card { padding: .85rem .85rem 3.5rem; }
+  }
+  @media (min-width: 768px) { #detail-card { max-width: 760px; } }
+  @media (min-width: 834px) { #detail-card { max-width: 800px; } }
+  @media (min-width: 1024px) { #detail-card { max-width: 820px; } }
+  @media (min-width: 1280px) { #detail-card { max-width: 900px; padding-top: 2rem; } }
+</style>
+
+<!-- Non-critical external CSS deferred via preload -->
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style"
+      onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<link rel="preload" href="./css/components/buttons.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="./css/components/buttons.css"></noscript>
+<link rel="preload" href="./css/components/cards.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="./css/components/cards.css"></noscript>
+<link rel="preload" href="./css/components/badges.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="./css/components/badges.css"></noscript>
+<link rel="preload" href="./css/app.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="./css/app.css"></noscript>
+<link rel="preload" href="./css/breakpoints.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="./css/breakpoints.css"></noscript>
+</head>
+<body>
+
+  <!-- ── Topbar: visible on frame 1 — no JS needed ── -->
+  <div class="detail-topbar">
+    <a href="./student.html" id="btn_back" aria-label="Back to students">
+      <i class="fas fa-arrow-left" aria-hidden="true"></i>
+    </a>
+    <h1 id="topbar_title">Student Details</h1>
+    <button class="topbar-edit-btn" id="btn_edit_header" aria-label="Edit student">
+      <i class="fas fa-edit" aria-hidden="true"></i> Edit
+    </button>
+  </div>
+
+  <!-- ── Skeleton: visible on frame 1 — pure HTML/CSS, no JS ── -->
+  <div id="skel-wrap" aria-hidden="true" aria-label="Loading student details">
+    <div class="skel skel-hero"></div>
+    <div class="skel-card">
+      <div class="skel skel-ico"></div>
+      <div class="skel-lines">
+        <div class="skel skel-line" style="width:55%"></div>
+        <div class="skel skel-line" style="width:38%"></div>
+      </div>
+    </div>
+    <div class="skel-card">
+      <div class="skel skel-ico"></div>
+      <div class="skel-lines">
+        <div class="skel skel-line" style="width:70%"></div>
+      </div>
+    </div>
+    <div class="skel-card">
+      <div class="skel skel-ico"></div>
+      <div class="skel-lines">
+        <div class="skel skel-line" style="width:50%"></div>
+      </div>
+    </div>
+    <div class="skel-card">
+      <div class="skel skel-ico"></div>
+      <div class="skel-lines">
+        <div class="skel skel-line" style="width:65%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Detail card: populated by JS, shown after data loads ── -->
+  <div id="detail-card" role="main">
+
+    <div class="dcard">
+      <div class="dcard-hero">
+        <div class="dcard-avatar" id="d_avatar" aria-hidden="true">?</div>
+        <div class="dcard-name" id="lbl_first_name"></div>
+        <span class="dcard-badge" id="d_badge">Student</span>
+      </div>
+
+      <div class="dcard-fields">
+        <div class="dfield" id="row_student_id">
+          <div class="dfield-ico"><i class="fa fa-id-badge" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Student ID</div>
+            <div class="dfield-value" id="lbl_student_id">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_class_id">
+          <div class="dfield-ico"><i class="fa fa-chalkboard" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Class</div>
+            <div class="dfield-value" id="lbl_class_id">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_name">
+          <div class="dfield-ico"><i class="fa fa-user" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Full Name</div>
+            <div class="dfield-value" id="lbl_name">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_roll_number">
+          <div class="dfield-ico"><i class="fa fa-hashtag" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Roll Number</div>
+            <div class="dfield-value" id="lbl_roll_number">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_mobile">
+          <div class="dfield-ico"><i class="fa fa-phone" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Mobile</div>
+            <div class="dfield-value" id="lbl_mobile">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_email">
+          <div class="dfield-ico"><i class="fa fa-envelope" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Email</div>
+            <div class="dfield-value" id="lbl_email">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_parent_mobile">
+          <div class="dfield-ico"><i class="fa fa-phone-square" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Parent Mobile</div>
+            <div class="dfield-value" id="lbl_parent_mobile">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_telegram">
+          <div class="dfield-ico"><i class="fab fa-telegram-plane" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Telegram</div>
+            <div class="dfield-value" id="lbl_telegram">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_parent_email">
+          <div class="dfield-ico"><i class="fa fa-envelope-open" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Parent Email</div>
+            <div class="dfield-value" id="lbl_parent_email">—</div>
+          </div>
+        </div>
+        <div class="dfield" id="row_institution_id">
+          <div class="dfield-ico"><i class="fa fa-building" aria-hidden="true"></i></div>
+          <div>
+            <div class="dfield-label">Organization</div>
+            <div class="dfield-value" id="lbl_institution_id">—</div>
+          </div>
+        </div>
+      </div><!-- /.dcard-fields -->
+
+      <!-- Action grid -->
+      <div class="dactions" id="d_actions" role="group" aria-label="Student quick actions">
+        <!-- Populated by buildActions() -->
+      </div>
+
+      <!-- Legacy compat: student-actions.js reads these containers -->
+      <div id="contact_actions_div" style="display:none;"><div id="contact_btns"></div></div>
+
+    </div><!-- /.dcard -->
+
+    <div class="dbtns">
+      <button class="dbtn-edit" id="btn_edit_from_view">
+        <i class="fas fa-edit" aria-hidden="true"></i> Edit Student
+      </button>
+      <button class="dbtn-back" id="btn_close_view">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
+      </button>
+    </div>
+
+  </div><!-- /#detail-card -->
+
+  <!-- Hidden legacy label containers used by Student.script.js setPreview() -->
+  <span id="lbl_last_name" style="display:none;"></span>
+
+  <div id="__loader__" role="status" aria-label="Loading"></div>
+  <div id="__toast__" role="status" aria-live="polite"></div>
+
+  <!-- Scripts: backends and shim load first (tiny), then heavier Student.script -->
+  <script src="./js/backend.config.js"></script>
+  <script src="./js/backends/gas.backend.js"></script>
+  <script src="./js/backends/java.backend.js"></script>
+  <script src="./js/theme.js"></script>
+  <script src="./js/globals.shim.js"></script>
+  <script src="./js/nav.js"></script>
+  <script src="./js/app-polish.js"></script>
+  <script src="./js/Student.script.js"></script>
+  <script>
+  /* ============================================================
+     student-view.html — Page controller
+     Perf goals:
+       1. Skeleton visible on frame 1 (pure CSS, no JS).
+       2. Try to serve data from sessionStorage cache FIRST (zero-network).
+       3. Trigger network fetch in background only if cache stale/missing.
+       4. Swap skeleton → real card in one rAF to avoid reflow jank.
+     ============================================================ */
+  (function () {
+
+    var CACHE_KEY    = 'perf_student_view';   // sessionStorage key — written by onClickInfoIcon in Student.script.js
+    var CACHE_TTL_MS = 5 * 60 * 1000;         // 5 minutes
+
+    // ── 1. Read cached student data from sessionStorage ────────────────────
+    function readCache() {
+      try {
+        var raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (!obj || !obj.ts || !obj.data) return null;
+        if (Date.now() - obj.ts > CACHE_TTL_MS) return null;
+        return obj.data;  // array
+      } catch (e) { return null; }
+    }
+
+    function writeCache(dataArray) {
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: dataArray }));
+      } catch (e) {}
+    }
+
+    // ── 2. Populate UI from a flat data array ──────────────────────────────
+    function populateUI(data) {
+      // Map by position (same as Student.script.js INDEX constants)
+      var IDX = { STUDENT_ID:0, CLASS_ID:1, NAME:2, ROLL_NUMBER:3, MOBILE:4,
+                  EMAIL:5, PARENT_MOBILE:6, TELEGRAM:7, PARENT_EMAIL:8, INSTITUTION_ID:9 };
+
+      function val(k) { return (data[IDX[k]] || '').toString().trim(); }
+
+      // Populate label elements
+      setText('lbl_student_id',    val('STUDENT_ID'));
+      setText('lbl_class_id',      val('CLASS_ID'));
+      setText('lbl_name',          val('NAME'));
+      setText('lbl_first_name',    val('NAME'));  // hero card title
+      // Update topbar title to student's name for context
+      var topbarTitle = document.getElementById('topbar_title');
+      if (topbarTitle && val('NAME')) topbarTitle.textContent = val('NAME');
+      setText('lbl_roll_number',   val('ROLL_NUMBER'));
+      setText('lbl_parent_mobile', val('PARENT_MOBILE'));
+      setText('lbl_telegram',      val('TELEGRAM'));
+      setText('lbl_parent_email',  val('PARENT_EMAIL'));
+      setText('lbl_institution_id',val('INSTITUTION_ID'));
+
+      // Mobile — clickable
+      var mobile = val('MOBILE');
+      setHTML('lbl_mobile', mobile
+        ? '<a href="tel:' + esc(mobile) + '">' + esc(mobile) + '</a>'
+        : '—');
+
+      // Email — clickable
+      var email = val('EMAIL');
+      setHTML('lbl_email', email
+        ? '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>'
+        : '—');
+
+      // Avatar initials
+      var name     = val('NAME');
+      var initials = name.split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase() || '?';
+      setText('d_avatar', initials);
+
+      // Org badge
+      var org = val('INSTITUTION_ID');
+      if (org) setText('d_badge', org);
+
+      // Build action grid
+      buildActions(mobile, email, val('TELEGRAM'), val('PARENT_MOBILE'));
+
+      // Swap skeleton → real card in one animation frame
+      requestAnimationFrame(function () {
+        var skel = document.getElementById('skel-wrap');
+        var card = document.getElementById('detail-card');
+        if (skel) skel.style.display = 'none';
+        if (card) card.style.display = '';
+        hideLoader();
+      });
+    }
+
+    // ── 3. Action grid ─────────────────────────────────────────────────────
+    function buildActions(mobile, email, telegram, parentMobile) {
+      var grid = document.getElementById('d_actions');
+      if (!grid) return;
+
+      var frag = document.createDocumentFragment();
+
+      function makeA(cls, icon, label, href) {
+        var el = document.createElement('a');
+        el.className = 'daction ' + cls;
+        el.href = href;
+        el.target = '_blank';
+        el.rel = 'noopener noreferrer';
+        el.setAttribute('aria-label', label);
+        el.innerHTML = '<div class="daction-ico"><i class="' + icon + '" aria-hidden="true"></i></div>'
+                     + '<span class="daction-lbl">' + label + '</span>';
+        return el;
+      }
+
+      function makeBtn(cls, icon, label, handler) {
+        var el = document.createElement('button');
+        el.className = 'daction ' + cls;
+        el.type = 'button';
+        el.setAttribute('aria-label', label);
+        el.innerHTML = '<div class="daction-ico"><i class="' + icon + '" aria-hidden="true"></i></div>'
+                     + '<span class="daction-lbl">' + label + '</span>';
+        el.addEventListener('click', handler);
+        return el;
+      }
+
+      function copyToClipboard(text, what) {
+        var p = navigator.clipboard
+          ? navigator.clipboard.writeText(text)
+          : Promise.reject();
+        p.catch(function () {
+          var ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch(e) {}
+          document.body.removeChild(ta);
+        });
+        showOperationMessage(what + ' copied!', 'success');
+      }
+
+      if (mobile) {
+        var waNum = mobile.replace(/\D/g, '');
+        frag.appendChild(makeA('call',  'fas fa-phone',           'Call',     'tel:' + mobile));
+        frag.appendChild(makeA('sms',   'fas fa-sms',             'SMS',      'sms:' + mobile));
+        frag.appendChild(makeA('wa',    'fab fa-whatsapp',        'WhatsApp', 'https://wa.me/' + waNum));
+        frag.appendChild(makeBtn('copy','fas fa-copy',            'Copy No.', function(){ copyToClipboard(mobile, 'Number'); }));
+      }
+
+      if (telegram) {
+        var tgHref = telegram.startsWith('@')
+          ? 'https://t.me/' + telegram.slice(1)
+          : 'https://t.me/' + telegram.replace(/\D/g, '');
+        frag.appendChild(makeA('tg', 'fab fa-telegram-plane', 'Telegram', tgHref));
+      }
+
+      if (email) {
+        frag.appendChild(makeA('mail', 'fas fa-envelope', 'Email', 'mailto:' + email));
+        frag.appendChild(makeBtn('copy','fas fa-copy', 'Copy Email', function(){ copyToClipboard(email, 'Email'); }));
+      }
+
+      if (parentMobile && parentMobile !== mobile) {
+        frag.appendChild(makeA('parent','fas fa-phone-square','Parent','tel:' + parentMobile));
+      }
+
+      // Share (Web Share API + fallback)
+      var name = (document.getElementById('lbl_name') || {}).textContent || '';
+      frag.appendChild(makeBtn('share','fas fa-share-alt','Share', function () {
+        var txt = [
+          name    ? 'Student: ' + name  : '',
+          mobile  ? 'Mobile: '  + mobile : '',
+          email   ? 'Email: '   + email  : ''
+        ].filter(Boolean).join('\n');
+        if (navigator.share) {
+          navigator.share({ title: name, text: txt }).catch(function(){});
+        } else {
+          copyToClipboard(txt, 'Student info');
+        }
+      }));
+
+      grid.innerHTML = '';
+      grid.appendChild(frag);
+    }
+
+    // ── 4. Helpers ─────────────────────────────────────────────────────────
+    function setText(id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val || '—';
+    }
+    function setHTML(id, html) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function showLoader() {
+      var el = document.getElementById('__loader__');
+      if (el) el.style.display = 'flex';
+    }
+    function hideLoader() {
+      var el = document.getElementById('__loader__');
+      if (el) el.style.display = 'none';
+    }
+
+    // ── 5. Data resolution strategy ────────────────────────────────────────
+    //
+    //  Priority:
+    //    A. sessionStorage cache (zero network, instant) ← try first
+    //    B. perf-cache.js in-memory Student list         ← try second
+    //    C. Student.script.js stored session data        ← existing fallback
+    //    D. Full GAS fetch via Student.script.js         ← last resort
+    //
+    function resolveDataAndRender() {
+      // A. Own sessionStorage cache — populated by onClickInfoIcon (zero network, instant)
+      var cached = readCache();
+      if (cached) {
+        populateUI(cached);
+        return;  // Cache is fresh; no background refresh needed — avoids redundant DB hit
+      }
+
+      // B. perf-cache.js in-memory student list — written by student.html list view
+      var perfMem = tryPerfCache();
+      if (perfMem) {
+        writeCache(perfMem);
+        populateUI(perfMem);
+        return;
+      }
+
+      // C+D. Fall through to StudentScript (network or session-stored data).
+      // Ensure getAppMode is available for Student.script.js (it is normally
+      // defined in StudentHTML.script.js which is not loaded on this page).
+      if (typeof window.getAppMode !== 'function') {
+        window.getAppMode = function () { return typeof MODE_LOCAL_DB !== 'undefined' ? MODE_LOCAL_DB : 1; };
+      }
+      showLoader();
+      // Install polling hook BEFORE triggering the fetch so we catch setPreview() output.
+      installSetPreviewHook();
+      try {
+        StudentScript.getInstance().onInfoViewDocumentReady();
+      } catch (e) {
+        hideLoader();
+      }
+    }
+
+    // Fallback: try to find the student row in perfcache:Student (written by perf-cache.js)
+    // using the STUDENT_ID stored in sessionStorage by onClickInfoIcon.
+    function tryPerfCache() {
+      try {
+        // SESSION_OBJECT.STUDENT_ID key used by Student.script.js is 'STUDENT_ID'
+        var storedId = sessionStorage.getItem('STUDENT_ID');
+        if (!storedId) return null;
+        var raw = sessionStorage.getItem('perfcache:Student');
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (!obj || !Array.isArray(obj.rows)) return null;
+        // Find matching row by student_id field
+        for (var i = 0; i < obj.rows.length; i++) {
+          var row = obj.rows[i];
+          if (row && String(row.student_id) === String(storedId)) {
+            return rowObjectToArray(row);
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // Convert a GAS row object { student_id, name, mobile, ... } to indexed array.
+    function rowObjectToArray(row) {
+      if (Array.isArray(row)) return row;
+      // Matches Student.script.js INDEX order
+      return [
+        row.student_id     || '',
+        row.class_id       || '',
+        row.name           || '',
+        row.roll_number    || '',
+        row.mobile         || '',
+        row.email          || '',
+        row.parent_mobile  || '',
+        row.telegram       || '',
+        row.parent_email   || '',
+        row.institution_id || ''
+      ];
+    }
+
+    // Hook into Student.script.js setPreview() path via polling.
+    // jQuery .text() does not reliably trigger MutationObserver in all browsers,
+    // so we poll instead — stops as soon as lbl_name is populated (typically <200ms).
+    function installSetPreviewHook() {
+      var attempts = 0;
+      var maxAttempts = 40;  // 40 × 50ms = 2 seconds max wait
+      var nameEl = document.getElementById('lbl_name');
+      if (!nameEl) return;
+
+      function txt(id) { var e = document.getElementById(id); return e ? e.textContent.trim() : ''; }
+
+      var timer = setInterval(function () {
+        attempts++;
+        var name = nameEl.textContent.trim();
+
+        if (name && name !== '—') {
+          clearInterval(timer);
+          var data = [
+            txt('lbl_student_id'),
+            txt('lbl_class_id'),
+            name,
+            txt('lbl_roll_number'),
+            txt('lbl_mobile'),
+            txt('lbl_email'),
+            txt('lbl_parent_mobile'),
+            txt('lbl_telegram'),
+            txt('lbl_parent_email'),
+            txt('lbl_institution_id')
+          ];
+          writeCache(data);
+          populateUI(data);
+          return;
+        }
+
+        if (attempts >= maxAttempts) {
+          clearInterval(timer);
+          // Timeout: show skeleton-hidden error state gracefully
+          hideLoader();
+          var skel = document.getElementById('skel-wrap');
+          if (skel) skel.style.display = 'none';
+        }
+      }, 50);
+    }
+
+    // ── 6. Navigation wiring ───────────────────────────────────────────────
+    function navigateBack() {
+      // Use history.back() when there is a history entry to pop (PWA-safe).
+      // history.length <= 1 means page was opened directly (bookmark / deep link).
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = './student.html';
+      }
+    }
+
+    function wireNavigation() {
+      // Edit buttons — guard against duplicate listeners with a flag on the element
+      var editHeader = document.getElementById('btn_edit_header');
+      if (editHeader && !editHeader._wired) {
+        editHeader._wired = true;
+        editHeader.addEventListener('click', function () {
+          window.location.href = './student-edit.html';
+        });
+      }
+
+      var editBottom = document.getElementById('btn_edit_from_view');
+      if (editBottom && !editBottom._wired) {
+        editBottom._wired = true;
+        editBottom.addEventListener('click', function () {
+          window.location.href = './student-edit.html';
+        });
+      }
+
+      // Back / Close button — use navigateBack() instead of referrer check
+      var closeBtn = document.getElementById('btn_close_view');
+      if (closeBtn && !closeBtn._wired) {
+        closeBtn._wired = true;
+        closeBtn.addEventListener('click', navigateBack);
+      }
+
+      // Topbar back arrow (<a href="./student.html">) already has an href;
+      // override with history.back() for smoother PWA transitions.
+      var backArrow = document.getElementById('btn_back');
+      if (backArrow && !backArrow._wired) {
+        backArrow._wired = true;
+        backArrow.addEventListener('click', function (e) {
+          e.preventDefault();
+          navigateBack();
+        });
+      }
+    }
+
+    // ── 7. Bootstrap ──────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () {
+      wireNavigation();
+      resolveDataAndRender();
+    });
+
+  })();
+  </script>
+
+</body>
+</html>

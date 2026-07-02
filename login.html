@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>App — Sign In</title>
+<meta name="theme-color" content="#2B2640"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="icon" href="./icons/icon-192.png"/>
+<!-- Backend (switchable) + theme — loaded early so the right colors apply before paint -->
+<script src="./js/backend.config.js"></script>
+<script src="./js/backends/gas.backend.js"></script>
+<script src="./js/backends/java.backend.js"></script>
+<script src="./js/globals.shim.js"></script>
+<script src="./js/app-polish.js"></script>
+<script src="./js/theme.js"></script>
+<link rel="stylesheet" href="./css/components/forms.css" />
+<link rel="stylesheet" href="./css/components/buttons.css" />
+<link rel="stylesheet" href="./css/components/cards.css" />
+<link rel="stylesheet" href="./css/components/badges.css" />
+<link rel="stylesheet" href="./css/components/modals.css" />
+<link rel="stylesheet" href="./css/login.css" />
+<link rel="stylesheet" href="./css/components/utilities.css" />
+<link rel="stylesheet" href="./css/breakpoints.css" />
+</head>
+<body data-auth="public">
+<div class="wrapper">
+
+  <!-- Logo -->
+  <div class="logo-box">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+    </div>
+    <h1>Welcome</h1>
+    <p>Sign in to continue</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-box">
+    <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+    <button class="tab-btn"        onclick="switchTab('register')">Register</button>
+  </div>
+
+  <!-- Sign In -->
+  <div class="form-box active" id="form-login">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to continue</p>
+
+    <div class="field">
+      <label>Username</label>
+      <div class="input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <input type="text" id="l-user" placeholder="Enter username" autocomplete="username"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM12 17a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>
+        <input type="password" id="l-pass" placeholder="Enter password" autocomplete="current-password"/>
+        <button type="button" class="eye-btn" onclick="togglePw('l-pass', this)">
+          <svg viewBox="0 0 24 24"><path id="eye-l-pass" d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5C21.3 7.6 17 4.5 12 4.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Remember Me + Forgot Password row -->
+    <div class="remember-row">
+      <label>
+        <input type="checkbox" id="l-remember"/> Remember me
+      </label>
+      <button type="button" class="forgot-link" onclick="openForgot()">Forgot Password?</button>
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()">Sign In</button>
+    <div class="divider">or use biometric below</div>
+  </div>
+
+  <!-- Register -->
+  <div class="form-box" id="form-register">
+    <h2>Create account</h2>
+    <p class="sub">Register to get started</p>
+
+    <div class="field">
+      <label>Full Name</label>
+      <div class="input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <input type="text" id="r-name" placeholder="Your full name" autocomplete="name"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Username</label>
+      <div class="input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <input type="text" id="r-user" placeholder="Choose a username" autocomplete="username"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM12 17a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>
+        <input type="password" id="r-pass" placeholder="Create password" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+        <button type="button" class="eye-btn" onclick="togglePw('r-pass', this)">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5C21.3 7.6 17 4.5 12 4.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        </button>
+      </div>
+      <div class="strength-row">
+        <div class="seg" id="s1"></div><div class="seg" id="s2"></div>
+        <div class="seg" id="s3"></div><div class="seg" id="s4"></div>
+      </div>
+      <span class="s-label" id="s-text"></span>
+    </div>
+
+    <div class="field">
+      <label>Confirm Password</label>
+      <div class="input-wrap">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM12 17a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>
+        <input type="password" id="r-confirm" placeholder="Confirm password" autocomplete="new-password"/>
+        <button type="button" class="eye-btn" onclick="togglePw('r-confirm', this)">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5C21.3 7.6 17 4.5 12 4.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="doRegister()">Create Account</button>
+    <div class="divider">or use biometric below</div>
+  </div>
+
+  <!-- Biometric -->
+  <div class="bio-box">
+    <p>Quick access with biometric</p>
+    <button class="bio-btn" onclick="doBiometric()">
+      <svg viewBox="0 0 24 24"><path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.27.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 6.65c1.5.77 2.76 1.86 3.75 3.25.16.22.11.54-.12.7-.23.16-.54.11-.7-.12-.9-1.26-2.04-2.25-3.39-2.94-2.87-2.44-6.56-2.44-9.4-.01-1.36.69-2.5 1.68-3.4 2.94-.08.14-.23.25-.39.25zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1-1.4-1.38-2.17-3.24-2.17-5.22 0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29-.49-1.31-.73-2.61-.73-3.96 0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.59 7.51-4.59 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.48.38z"/></svg>
+    </button>
+    <span class="bio-label">Use Biometric / Face ID</span>
+    <p id="browser_bio_status" style="margin-top:10px;font-size:0.8rem;color:#777;text-align:center;"></p>
+  </div>
+
+</div><!-- .wrapper -->
+
+<!-- ══════════════════════════════════════════
+     FORGOT PASSWORD MODAL
+     Step 1: Enter username → get reset token
+     Step 2: Enter token + new password
+     (In production, Step 1 emails the token via Apps Script handleForgotPassword)
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-forgot">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeForgot()">×</button>
+    <h3>Reset Password</h3>
+
+    <!-- Step 1: request token -->
+    <div class="step active" id="fp-step1">
+      <p class="sub">Enter your username to receive a reset token.</p>
+      <div class="modal-field">
+        <label>Username</label>
+        <input type="text" id="fp-user" placeholder="Your username" autocomplete="username"/>
+      </div>
+      <button class="modal-btn" onclick="doForgotRequest()">Send Reset Token</button>
+      <div class="modal-msg" id="fp-msg1"></div>
+      <!-- Token display: shown only after generation; hidden in production when email is used -->
+      <input type="text" id="fp-token-display" readonly
+        placeholder="Token will appear here"
+        style="display:none;width:100%;margin-top:10px;padding:9px 12px;
+               border:1.5px dashed #6C63FF;border-radius:10px;font-family:monospace;
+               font-size:12px;color:#2B2640;background:#f5f4ff;cursor:text;box-sizing:border-box;"
+        onclick="try{this.select();}catch(e){}"
+        title="Click to select, then copy"/>
+    </div>
+
+    <!-- Step 2: apply token + new password -->
+    <div class="step" id="fp-step2">
+      <p class="sub">Enter the token shown above and your new password.</p>
+      <div class="modal-field">
+        <label>Reset Token</label>
+        <input type="text" id="fp-token" placeholder="Paste token here" autocomplete="off" style="font-family:monospace;font-size:13px;"/>
+      </div>
+      <div class="modal-field">
+        <label>New Password</label>
+        <input type="password" id="fp-newpass" placeholder="At least 6 characters" autocomplete="new-password" oninput="fpStrength(this.value)"/>
+        <div class="pw-strength-row">
+          <div class="pw-seg" id="fps1"></div><div class="pw-seg" id="fps2"></div>
+          <div class="pw-seg" id="fps3"></div><div class="pw-seg" id="fps4"></div>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Confirm New Password</label>
+        <input type="password" id="fp-confirm" placeholder="Repeat new password" autocomplete="new-password"/>
+      </div>
+      <button class="modal-btn" onclick="doForgotApply()">Set New Password</button>
+      <div class="modal-msg" id="fp-msg2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHANGE PASSWORD MODAL  (shown when logged in)
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-changepw">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeChangePw()">×</button>
+    <h3>Change Password</h3>
+    <p class="sub">Update your account password.</p>
+    <div class="modal-field">
+      <label>Current Password</label>
+      <input type="password" id="cp-current" placeholder="Current password" autocomplete="current-password"/>
+    </div>
+    <div class="modal-field">
+      <label>New Password</label>
+      <input type="password" id="cp-new" placeholder="At least 6 characters" autocomplete="new-password" oninput="cpStrength(this.value)"/>
+      <div class="pw-strength-row">
+        <div class="pw-seg" id="cps1"></div><div class="pw-seg" id="cps2"></div>
+        <div class="pw-seg" id="cps3"></div><div class="pw-seg" id="cps4"></div>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Confirm New Password</label>
+      <input type="password" id="cp-confirm" placeholder="Repeat new password" autocomplete="new-password"/>
+    </div>
+    <button class="modal-btn" onclick="doChangePw()">Update Password</button>
+    <div class="modal-msg" id="cp-msg"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="__loader__"><span>Loading...</span></div>
+
+<script>
+  // ── Constants ──
+  var USERS_KEY   = 'pwa_users';
+
+  function getUsers()  { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch(e) { return {}; } }
+  function saveUsers(u){ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+  // After signing in, go back to whatever page sent the user here
+  function returnUrl() {
+    var url = sessionStorage.getItem('pwa_return_url');
+    sessionStorage.removeItem('pwa_return_url');
+    return url || './index.html';
+  }
+
+  // Already logged in → go straight back (uses SessionManager from globals.shim)
+  // For rememberMe sessions: redirect immediately on any visit except idle sign-out.
+  // For non-rememberMe sessions: redirect unless they were bounced for a reason.
+  if (window.SessionManager && window.SessionManager.get()) {
+    if (location.search.indexOf('reason=idle') === -1) {
+      window.location.replace(sessionStorage.getItem('pwa_return_url') || './index.html');
+    }
+    // If reason=idle: fall through to show the idle toast on DOMContentLoaded
+  }
+
+  /* ── Tab switch ── */
+  function switchTab(tab) {
+    var btns = document.querySelectorAll('.tab-btn');
+    btns[0].classList.toggle('active', tab === 'login');
+    btns[1].classList.toggle('active', tab === 'register');
+    document.getElementById('form-login').classList.toggle('active', tab === 'login');
+    document.getElementById('form-register').classList.toggle('active', tab === 'register');
+  }
+
+  /* ── Eye toggle ── */
+  function togglePw(inputId, btn) {
+    var inp = document.getElementById(inputId);
+    var isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    btn.classList.toggle('visible', isHidden);
+    var path = btn.querySelector('svg path');
+    if (isHidden) {
+      path.setAttribute('d', 'M11.83 9L15 12.16V12a3 3 0 0 0-3-3h-.17m-4.3.8 1.55 1.55A3 3 0 0 0 15 15.55L16.79 17A7 7 0 0 1 5 12a6.91 6.91 0 0 1 .87-2.5L3.27 7A11.92 11.92 0 0 0 1 12a11.94 11.94 0 0 0 11 7 11.9 11.9 0 0 0 4.42-.86l-2.13-2.12A7 7 0 0 1 12 19 7 7 0 0 1 5 12c0-.68.1-1.35.27-2zm14.46 11.11-2.37-2.37A11.9 11.9 0 0 0 23 12 11.94 11.94 0 0 0 12 5a11.9 11.9 0 0 0-5.07 1.14L3.27 2.5 2 3.73l18.27 18.28 1.02-1zM12 7a5 5 0 0 1 5 5 4.91 4.91 0 0 1-.58 2.33l-1.47-1.47A3 3 0 0 0 15 12a3 3 0 0 0-3-3 3 3 0 0 0-.86.13L9.67 7.66A4.91 4.91 0 0 1 12 7z');
+    } else {
+      path.setAttribute('d', 'M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5C21.3 7.6 17 4.5 12 4.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z');
+    }
+  }
+
+  /* ── Password strength ── */
+  function _scorePassword(pw) {
+    var score = 0;
+    if (pw.length >= 6)  score++;
+    if (pw.length >= 10) score++;
+    if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  }
+  function _renderStrength(score, prefix) {
+    var colors = ['#e74c3c','#e67e22','#f1c40f','#27ae60'];
+    for (var i = 1; i <= 4; i++) {
+      var seg = document.getElementById(prefix + i);
+      if (seg) seg.style.background = i <= score ? colors[score-1] : '#eee';
+    }
+  }
+  function checkStrength(pw) {
+    var score = _scorePassword(pw);
+    var colors = ['#e74c3c','#e67e22','#f1c40f','#27ae60'];
+    var labels = ['Weak','Fair','Good','Strong'];
+    _renderStrength(score, 's');
+    var st = document.getElementById('s-text');
+    if (st) { st.textContent = score > 0 ? labels[score-1] : ''; st.style.color = score > 0 ? colors[score-1] : '#bbb'; }
+  }
+  function fpStrength(pw) { _renderStrength(_scorePassword(pw), 'fps'); }
+  function cpStrength(pw) { _renderStrength(_scorePassword(pw), 'cps'); }
+
+  /* ── Toast ── */
+  var _tt;
+  function toast(msg, type) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast ' + (type||'') + ' show';
+    clearTimeout(_tt);
+    _tt = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
+
+  /* ── SHA-256: delegated to window.sha256Local (globals.shim.js) ── */
+  // sha256Local is now exported by globals.shim.js so all pages share
+  // one implementation (SubtleCrypto with pure-JS fallback).
+
+  /* ════════════════════════════════════════
+     SIGN IN  (with Remember Me)
+  ════════════════════════════════════════ */
+  function doLogin() {
+    var user     = document.getElementById('l-user').value.trim();
+    var pass     = document.getElementById('l-pass').value;
+    var remember = document.getElementById('l-remember').checked;
+    if (!user || !pass) { toast('Please fill in all fields', 'error'); return; }
+
+    showLoader('Signing in...');
+
+    var backend = window.getActiveBackend && window.getActiveBackend();
+    var onLocalFallback = function() { hideLoader(); loginLocalFallback(user, pass, remember); };
+
+    if (location.protocol === 'file:' || !backend || typeof backend.login !== 'function') {
+      onLocalFallback(); return;
+    }
+
+    backend.login(user, pass, remember, function(result) {
+      hideLoader();
+      if (result && result.success) {
+        _finalizeLogin(user, result.name || user, remember, result);
+      } else if (!result || result.message === 'NETWORK_ERROR') {
+        loginLocalFallback(user, pass, remember);
+      } else {
+        loginLocalFallback(user, pass, remember);
+      }
+    });
+  }
+
+  function loginLocalFallback(user, pass, remember) {
+    window.sha256Local(pass).then(function(hash) {
+      var users = getUsers();
+      if (!users[user]) { toast('Account not found — please register', 'error'); return; }
+      if (users[user].password !== hash) { toast('Incorrect password', 'error'); return; }
+      _finalizeLogin(user, users[user].name, remember);
+    }).catch(function(e) {
+      console.error('loginLocalFallback error:', e);
+      toast('Sign in failed — please try again', 'error');
+    });
+  }
+
+  function _finalizeLogin(username, displayName, remember, serverSession) {
+    localStorage.setItem('pwa_last_user', username);
+    // Create session using server-issued fields (sessionId, sessionToken, expiresAt)
+    var srvSess = serverSession || { rememberMe: !!remember };
+    window.SessionManager.create(username, srvSess);
+    toast('Welcome back, ' + (displayName || username) + '!', 'success');
+    setTimeout(function(){ window.location.href = returnUrl(); }, 900);
+  }
+
+  /* ════════════════════════════════════════
+     REGISTER
+  ════════════════════════════════════════ */
+  function doRegister() {
+    var name    = document.getElementById('r-name').value.trim();
+    var user    = document.getElementById('r-user').value.trim();
+    var pass    = document.getElementById('r-pass').value;
+    var confirm = document.getElementById('r-confirm').value;
+    if (!name || !user || !pass || !confirm) { toast('Please fill in all fields', 'error'); return; }
+    if (pass !== confirm) { toast('Passwords do not match', 'error'); return; }
+    if (pass.length < 6)  { toast('Password must be at least 6 characters', 'error'); return; }
+
+    showLoader('Creating account...');
+
+    var backend = window.getActiveBackend && window.getActiveBackend();
+    var onLocalFallback = function() { hideLoader(); registerLocalFallback(name, user, pass); };
+
+    if (location.protocol === 'file:' || !backend || typeof backend.register !== 'function') {
+      onLocalFallback(); return;
+    }
+
+    backend.register(name, user, pass, function(result) {
+      hideLoader();
+      if (result && result.success) {
+        localStorage.setItem('pwa_last_user', user);
+        window.SessionManager.create(user, false);
+        toast('Account created! Welcome, ' + name + '!', 'success');
+        setTimeout(function(){ window.location.href = returnUrl(); }, 900);
+      } else {
+        registerLocalFallback(name, user, pass);
+      }
+    });
+  }
+
+  function registerLocalFallback(name, user, pass) {
+    window.sha256Local(pass).then(function(hash) {
+      var users = getUsers();
+      if (users[user]) { toast('Username already taken', 'error'); return; }
+      users[user] = { name: name, password: hash };
+      saveUsers(users);
+      localStorage.setItem('pwa_last_user', user);
+      window.SessionManager.create(user, false);
+      toast('Account created! Welcome, ' + name + '!', 'success');
+      setTimeout(function(){ window.location.href = returnUrl(); }, 900);
+    }).catch(function(e) {
+      console.error('registerLocalFallback error:', e);
+      toast('Could not create account — please try again', 'error');
+    });
+  }
+
+  /* ════════════════════════════════════════
+     FORGOT PASSWORD
+  ════════════════════════════════════════ */
+  function openForgot()  { document.getElementById('modal-forgot').classList.add('open'); }
+  function closeForgot() {
+    document.getElementById('modal-forgot').classList.remove('open');
+    document.getElementById('fp-step1').className = 'step active';
+    document.getElementById('fp-step2').className = 'step';
+    _fpMsg(1, '', ''); _fpMsg(2, '', '');
+  }
+
+  function _fpMsg(step, msg, type) {
+    var el = document.getElementById('fp-msg' + step);
+    el.textContent = msg;
+    el.className = 'modal-msg' + (type ? ' ' + type : '');
+  }
+
+  // Step 1: generate + show reset token (also calls GAS if available)
+  function doForgotRequest() {
+    var user = (document.getElementById('fp-user').value || '').trim();
+    if (!user) { _fpMsg(1, 'Please enter your username.', 'error'); return; }
+
+    var users = getUsers();
+    var accountExists = !!users[user];
+
+    // Security: always show the same message whether or not the account exists
+    // to prevent username enumeration via distinct error text.
+    var GENERIC_MSG = 'If that username is registered, a reset token has been generated below. ' +
+                      'Copy it and continue — token expires in 15\u00a0minutes.';
+
+    if (!accountExists) {
+      _fpMsg(1, GENERIC_MSG, 'success');
+      setTimeout(function() {
+        document.getElementById('fp-step1').className = 'step';
+        document.getElementById('fp-step2').className = 'step active';
+      }, 2200);
+      return;
+    }
+
+    // Generate local token
+    var token = window.ResetTokens.create(user);
+
+    // Try GAS backend (handleForgotPassword action) — fire-and-forget
+    var backend = window.getActiveBackend && window.getActiveBackend();
+    if (backend && typeof backend.forgotPassword === 'function') {
+      backend.forgotPassword(user, token, function(result) {
+        console.log('[FORGOT] GAS response:', result);
+      });
+    }
+
+    // Show token in dedicated read-only input (copy-friendly).
+    // In production this would be emailed; remove the display block below.
+    _fpMsg(1, GENERIC_MSG, 'success');
+    var tokenDisplay = document.getElementById('fp-token-display');
+    if (tokenDisplay) {
+      tokenDisplay.value = token;
+      tokenDisplay.style.display = 'block';
+      try { tokenDisplay.select(); } catch(e) {}
+    }
+    // Pre-fill step-2 token input for convenience
+    document.getElementById('fp-token').value = token;
+
+    setTimeout(function() {
+      document.getElementById('fp-step1').className = 'step';
+      document.getElementById('fp-step2').className = 'step active';
+    }, 2200);
+  }
+
+  // Step 2: validate token + set new password
+  // Step 2: validate token + set new password
+  function doForgotApply() {
+    var token   = (document.getElementById('fp-token').value  || '').trim();
+    var newpass = (document.getElementById('fp-newpass').value || '');
+    var confirm = (document.getElementById('fp-confirm').value || '');
+
+    if (!token)   { _fpMsg(2, 'Please enter the reset token.', 'error'); return; }
+    if (!newpass) { _fpMsg(2, 'Please enter a new password.',  'error'); return; }
+    if (newpass.length < 6) { _fpMsg(2, 'Password must be at least 6 characters.', 'error'); return; }
+    if (newpass !== confirm){ _fpMsg(2, 'Passwords do not match.', 'error'); return; }
+
+    // Validate token locally first (fast path, no network round-trip)
+    var username = window.ResetTokens.consume(token);
+    if (!username) { _fpMsg(2, 'Invalid or expired token. Please start again.', 'error'); return; }
+
+    window.sha256Local(newpass).then(function(hash) {
+      // Update local store
+      var users = getUsers();
+      if (!users[username]) { _fpMsg(2, 'Account not found.', 'error'); return; }
+      users[username].password = hash;
+      saveUsers(users);
+
+      // Push to GAS backend using applyResetToken (validates token server-side too).
+      // Falls back to changePassword if applyResetToken is not yet deployed.
+      var backend = window.getActiveBackend && window.getActiveBackend();
+      if (backend && typeof backend.applyResetToken === 'function') {
+        backend.applyResetToken(token, hash, function(r) {
+          console.log('[FORGOT-APPLY GAS applyResetToken]', r);
+        });
+      } else if (backend && typeof backend.changePassword === 'function') {
+        backend.changePassword(username, hash, function(r) {
+          console.log('[FORGOT-APPLY GAS changePassword fallback]', r);
+        });
+      }
+
+      _fpMsg(2, 'Password reset! You can now sign in with your new password.', 'success');
+      setTimeout(closeForgot, 2000);
+    }).catch(function(e) {
+      console.error('doForgotApply error:', e);
+      _fpMsg(2, 'An error occurred. Please try again.', 'error');
+    });
+  }
+
+  /* ════════════════════════════════════════
+     CHANGE PASSWORD  (for logged-in users)
+     Exposed as window.openChangePw() so settings.html can call it
+  ════════════════════════════════════════ */
+  window.openChangePw  = function() { document.getElementById('modal-changepw').classList.add('open'); };
+  function closeChangePw() {
+    document.getElementById('modal-changepw').classList.remove('open');
+    ['cp-current','cp-new','cp-confirm'].forEach(function(id){ document.getElementById(id).value = ''; });
+    var msg = document.getElementById('cp-msg');
+    msg.textContent = ''; msg.className = 'modal-msg';
+    _renderStrength(0, 'cps');
+  }
+
+  function doChangePw() {
+    var current = document.getElementById('cp-current').value;
+    var newpw   = document.getElementById('cp-new').value;
+    var confirm = document.getElementById('cp-confirm').value;
+    var msg     = document.getElementById('cp-msg');
+
+    function _cpMsg(text, type) { msg.textContent = text; msg.className = 'modal-msg ' + (type||''); }
+
+    if (!current) { _cpMsg('Enter your current password.', 'error'); return; }
+    if (!newpw)   { _cpMsg('Enter a new password.', 'error'); return; }
+    if (newpw.length < 6) { _cpMsg('Password must be at least 6 characters.', 'error'); return; }
+    if (newpw !== confirm) { _cpMsg('New passwords do not match.', 'error'); return; }
+
+    // Identify user from active session or last_user
+    var session  = window.SessionManager && window.SessionManager.get();
+    var username = session ? session.username : localStorage.getItem('pwa_last_user');
+    if (!username) { _cpMsg('No active session found — please sign in again.', 'error'); return; }
+
+    // Delegate to window.sha256Local defined in globals.shim.js
+    window.sha256Local(current).then(function(currentHash) {
+      var users = getUsers();
+      if (!users[username]) { _cpMsg('Account not found.', 'error'); return; }
+      if (users[username].password !== currentHash) { _cpMsg('Current password is incorrect.', 'error'); return; }
+
+      return window.sha256Local(newpw).then(function(newHash) {
+        users[username].password = newHash;
+        saveUsers(users);
+
+        // Push to GAS if available
+        var backend = window.getActiveBackend && window.getActiveBackend();
+        if (backend && typeof backend.changePassword === 'function') {
+          backend.changePassword(username, newHash, function(r) { console.log('[CHANGE-PW GAS]', r); });
+        }
+
+        _cpMsg('Password updated successfully!', 'success');
+        setTimeout(closeChangePw, 1800);
+      });
+    }).catch(function(e) {
+      console.error('doChangePw error:', e);
+      _cpMsg('An error occurred. Please try again.', 'error');
+    });
+  }
+
+  /* ════════════════════════════════════════
+     BIOMETRIC  (unchanged from v0.8)
+  ════════════════════════════════════════ */
+  function detectBrowserName() {
+    var ua = navigator.userAgent;
+    if (/Edg\//.test(ua)) return 'Microsoft Edge';
+    if (/OPR\//.test(ua)) return 'Opera';
+    if (/Chrome\//.test(ua) && !/Chromium/.test(ua)) return 'Google Chrome';
+    if (/CriOS/.test(ua)) return 'Chrome (iOS)';
+    if (/FxiOS/.test(ua)) return 'Firefox (iOS)';
+    if (/Firefox\//.test(ua)) return 'Mozilla Firefox';
+    if (/Safari\//.test(ua) && /Version\//.test(ua)) return 'Safari';
+    return 'your current browser';
+  }
+  var BEST_BROWSERS = ['Google Chrome', 'Microsoft Edge', 'Opera'];
+  function updateBrowserBioStatus() {
+    var el = document.getElementById('browser_bio_status');
+    if (!el) return;
+    var browserName  = detectBrowserName();
+    var bioSupported = !!window.PublicKeyCredential;
+    var bioText      = bioSupported ? 'Biometric login: available on this device' : 'Biometric login: not available on this device/browser';
+    var browserHint  = BEST_BROWSERS.indexOf(browserName) !== -1
+      ? 'This app works best in ' + browserName + '.'
+      : 'You are using ' + browserName + ' — for the best experience, this app works best in Chrome or Edge.';
+    el.textContent = browserHint + ' ' + bioText + '.';
+  }
+  document.addEventListener('DOMContentLoaded', updateBrowserBioStatus);
+
+  async function doBiometric() {
+    if (!window.PublicKeyCredential) { toast('Biometric not supported on this device', 'error'); return; }
+    var lastUser = localStorage.getItem('pwa_last_user');
+    if (!lastUser) { toast('Sign in once first to enable biometric', 'error'); return; }
+    try {
+      var storedCred = localStorage.getItem('pwa_cred_' + lastUser);
+      if (!storedCred) {
+        var users = getUsers();
+        var dname = users[lastUser] ? users[lastUser].name : lastUser;
+        var cred = await navigator.credentials.create({ publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rp: { name: 'My App', id: location.hostname || 'localhost' },
+          user: { id: new TextEncoder().encode(lastUser), name: lastUser, displayName: dname },
+          pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+          authenticatorSelection: { userVerification: 'preferred' },
+          timeout: 60000, attestation: 'none'
+        }});
+        if (cred) {
+          var b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+          localStorage.setItem('pwa_cred_' + lastUser, b64);
+          toast('Biometric registered! Tap again to login.', 'success');
+        }
+        return;
+      }
+      var credId    = Uint8Array.from(atob(storedCred), function(c){ return c.charCodeAt(0); });
+      var assertion = await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ id: credId, type: 'public-key' }],
+        userVerification: 'preferred', timeout: 60000
+      }});
+      if (assertion) {
+        window.SessionManager.create(lastUser, false);
+        var users = getUsers();
+        toast('Welcome, ' + (users[lastUser] ? users[lastUser].name : lastUser) + '!', 'success');
+        setTimeout(function(){ window.location.href = returnUrl(); }, 900);
+      }
+    } catch(e) {
+      if (e.name === 'NotAllowedError') toast('Biometric cancelled', '');
+      else toast('Biometric error: ' + e.message, 'error');
+    }
+  }
+
+  /* ── Init ── */
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('__loader__');
+    if (el) el.style.display = 'none';
+    if (location.hash === '#register') switchTab('register');
+    if (location.search.indexOf('reason=idle') !== -1) {
+      toast('You were signed out due to inactivity.', 'error');
+    }
+
+    // ── Restore Remember Me preference ──
+    // Pre-check the checkbox and pre-fill the username if the user had
+    // previously ticked "Remember Me".  This is a UX affordance only —
+    // the actual persistent session is managed by SessionManager.
+    try {
+      var remPref  = localStorage.getItem(window.REMEMBER_PREF_KEY);
+      var remUser  = localStorage.getItem(window.REMEMBER_USER_KEY);
+      var checkbox = document.getElementById('l-remember');
+      var userInp  = document.getElementById('l-user');
+      if (remPref === '1' && checkbox) {
+        checkbox.checked = true;
+        if (remUser && userInp && !userInp.value) {
+          userInp.value = remUser;
+          // Focus the password field so the user can log in quickly
+          var passInp = document.getElementById('l-pass');
+          if (passInp) passInp.focus();
+        }
+      }
+    } catch(e) {}
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    if (document.getElementById('form-login').classList.contains('active')) doLogin();
+    else doRegister();
+  });
+
+  /* ── Close modals on overlay click ── */
+  document.getElementById('modal-forgot').addEventListener('click', function(e) {
+    if (e.target === this) closeForgot();
+  });
+  document.getElementById('modal-changepw').addEventListener('click', function(e) {
+    if (e.target === this) closeChangePw();
+  });
+</script>
+</body>
+</html>

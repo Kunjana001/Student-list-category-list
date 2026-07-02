@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Categories</title>
+<meta name="theme-color" content="#2B2640" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon-192.png" />
+<script src="./js/backend.config.js"></script>
+<script src="./js/backends/gas.backend.js"></script>
+<script src="./js/perf-cache.js"></script>
+<script src="./js/perf-skeleton.js"></script>
+<script src="./js/backends/java.backend.js"></script>
+<script src="./js/theme.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.min.js"></script>
+<link rel="stylesheet" href="./css/components/forms.css" />
+<link rel="stylesheet" href="./css/components/buttons.css" />
+<link rel="stylesheet" href="./css/components/cards.css" />
+<link rel="stylesheet" href="./css/components/badges.css" />
+<link rel="stylesheet" href="./css/components/modals.css" />
+<link rel="stylesheet" href="./css/app.css" />
+<link rel="stylesheet" href="./css/components/utilities.css" />
+<link rel="stylesheet" href="./css/breakpoints.css" />
+</head>
+<body onload="onBackPress();">
+
+  <!-- Auth guard -->
+  <script>
+    (function(){
+      var sess = null;
+      try { sess = localStorage.getItem('pwa_session'); } catch(e){}
+      if (!sess) {
+        try { sessionStorage.setItem('pwa_return_url', window.location.href); } catch(e){}
+        window.location.replace('./login.html');
+      }
+    })();
+  </script>
+  <!-- Initial-load full-screen spinner intentionally removed: js/perf-skeleton.js
+       paints an instant in-list skeleton instead, which is faster to first paint
+       and doesn't block the screen. showLoader()/hideLoader() (used by
+       save/delete/refresh actions) are unaffected. -->
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h2 id="app_title_side">Student Register</h2>
+      <div class="brand-sub">Management System</div>
+    </div>
+    <div class="sidebar-greeting" id="side_greeting" hidden></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="./index.html"><i class="fa fa-home"></i> Dashboard</a>
+      <a class="nav-item" href="./student.html"><i class="fa fa-user-graduate"></i> Student List</a>
+      <a class="nav-item active" href="./category.html"><i class="fa fa-layer-group"></i> Category List</a>
+      <div class="nav-section-label" style="margin-top:8px;">Account</div>
+      <a class="nav-item" href="./settings.html"><i class="fa fa-cog"></i> Settings</a>
+      <a class="nav-item" href="#" data-action="change-password"><i class="fa fa-key"></i> Change Password</a>
+
+      <button class="nav-item danger" id="side_signout_btn" hidden><i class="fa fa-sign-out-alt"></i> Sign Out</button>
+    </nav>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar_overlay" aria-hidden="true"></div>
+
+  <!-- ── Main content ── -->
+  <div class="main-content">
+
+    <header class="topbar">
+      <button class="topbar-menu-btn" id="menu_btn"><i class="fa fa-bars"></i></button>
+      <span class="topbar-title">Categories</span>
+      <div class="topbar-actions" id="topbar_actions"></div>
+    </header>
+
+    <main style="width:100%;height:100%;"><div class="main-container" style="max-width:100%;">
+      <div id="list_id" class="list-container" style="padding-bottom:4em !important;padding-top:0.5rem;"></div>
+
+      <button type="button" class="close" data-dismiss="modal" aria-label="Close" aria-hidden="true"></button>
+
+      <a href="#bottom_target_span" class="float-button">
+        <i class="fa fa-arrow-down"></i>
+      </a>
+
+      <!-- ── Modal: Add / Edit ── -->
+      <div class="modal editDetails fade" id="edit_details" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title" id="edit_details_title">Category</h4>
+              <button type="button" class="close" aria-label="Close" id="add_edit_header_close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body" style="overflow:scroll;">
+              <div class="popup_container">
+
+                <div class="form-group" hidden>
+                  <label class="form-control-label">Category Id</label>
+                  <input type="text" id="category_id" class="form-control" value="0" readonly>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-control-label">Name</label>
+                  <input type="text" id="name" class="form-control" placeholder="Please Enter Name" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-control-label">Organization</label>
+                  <input type="text" id="institution_id" class="form-control" placeholder="Please Enter Organization" required>
+                </div>
+
+              </div>
+            </div>
+            <div class="modal-footer" style="display:block;padding-bottom:0;">
+              <div class="row">
+                <div class="col" id="save_div" style="display:none;">
+                  <div class="form-group">
+                    <button class="form-control u-theme-badge" data-theme="a" id="save_data">Save</button>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <button class="form-control u-theme-badge" id="add_edit_footer_close">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Filter ── -->
+      <div class="modal fade" id="modal_filter" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered modal-10" role="document">
+          <div class="modal-content bg-white">
+            <div class="modal-header" style="border-bottom:solid;border-bottom-color:#dee2e6;">
+              <h2 class="modal-title" style="color:#181a63;">Filter Categories</h2>
+              <button type="button" class="close" data-dismiss="modal"><span style="color:black;font-size:xx-large;">&times;</span></button>
+            </div>
+            <div class="modal-body" style="padding-top:5px;padding-bottom:0;">
+              <div class="form-group">
+                <p class="form-control-label m-b-5 filter-modal-label">Institution</p>
+                <select id="filter_institution_id" class="form-control">
+                  <option value="0">Select All</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer" style="justify-content:center;padding:0.5rem;">
+              <div class="row" style="width:95%;">
+                <div class="col">
+                  <div class="form-group">
+                    <button class="form-control u-theme-badge" id="btn_filter">Apply</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Info ── -->
+      <div class="modal adDetails fade" id="list_details" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title" id="list_details_title">Category Info</h4>
+              <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+              <span class="clear-60px" style="padding-top:120px;"></span>
+              <div class="container-fluid" style="margin-bottom:4rem !important;">
+                <div class="container-fluid mt--7">
+                  <div class="row">
+                    <div class="col-xl-8 order-xl-1">
+                      <div class="card bg-secondary shadow">
+                        <div class="card-header bg-white border-0">
+                          <div class="row align-items-center">
+                            <div class="col text-center">
+                              <h3 class="mb-0">
+                                <span id="lbl_first_name" class="u-fw-800-lg"></span>
+                                <span id="lbl_last_name" class="u-fw-800-lg"></span>
+                              </h3>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card-body">
+                          <div class="pl-xl-4">
+                            <div class="card-body box-shadow">
+                              <p id="category_category_id" class="u-fw-500"><span><span class="u-fw-800">Category: </span><span id="lbl_category_id"></span></span></p>
+                              <p id="category_name" class="u-fw-500"><span><span class="u-fw-800">Name: </span><span id="lbl_name"></span></span></p>
+                              <p id="category_institution_id" class="u-fw-500"><span><span class="u-fw-800">Institution: </span><span id="lbl_institution_id"></span></span></p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer" style="display:block;padding-bottom:0;">
+              <div class="row">
+                <div class="col">
+                  <div class="form-group">
+                    <button class="form-control u-theme-badge" onclick="$('#list_details').modal('hide');">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span id="bottom_target_span"></span></div>
+    </main>
+  </div>
+</div>
+
+<div id="__loader__"><span>Loading...</span></div>
+<div id="__toast__"></div>
+
+<script src="./js/globals.shim.js"></script>
+<script src="./js/nav.js"></script>
+<script src="./js/app-polish.js"></script>
+<script src="./js/Category.script.js"></script>
+<script src="./js/empty-state.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    EmptyStateManager.watch("list_id", { label: "categories", icon: "🗂️" });
+  });
+</script>
+<script src="./js/CategoryHTML.script.js"></script>
+<script src="./js/csv-utils.js"></script>
+<script src="./js/export-csv.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var filterRow = document.querySelector("#search_bar .row .row");
+    if (filterRow) {
+      var btn = document.createElement("a");
+      btn.id = "export_csv_btn";
+      btn.href = "#";
+      btn.className = "export-btn-lg";
+      btn.style.marginLeft = "5px";
+      btn.title = "Export to CSV";
+      btn.setAttribute("aria-label", "Export categories to CSV");
+      btn.innerHTML = '<i class="fas fa-file-csv"></i><span>Export</span>';
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        ExportCsv.exportWithConfirm("category", "categories", "category data");
+      });
+      filterRow.appendChild(btn);
+    }
+
+    // Sidebar greeting + signout
+    var greetEl = document.getElementById('side_greeting');
+    var signoutEl = document.getElementById('side_signout_btn');
+    if (typeof isLoggedIn === 'function' && isLoggedIn()) {
+      if (greetEl) { greetEl.textContent = 'Hi, ' + currentUserName(); greetEl.hidden = false; }
+      if (signoutEl) { signoutEl.hidden = false; signoutEl.addEventListener('click', function(){ signOut(); }); }
+    }
+
+    // Sidebar/hamburger toggle is wired centrally in js/nav.js — do not duplicate here.
+
+    // Move action buttons from injected #header_id into #topbar_actions
+    function portHeaderButtons() {
+      var topbarActions = document.getElementById('topbar_actions');
+      var headerEl = document.getElementById('header_id');
+      if (!topbarActions || !headerEl) return;
+      var btnIds = ['btn_add', 'btn_refresh', 'btn_multiselect_option', 'btn_check_mark', 'btn_un_check_mark'];
+      btnIds.forEach(function(id) {
+        var li = document.getElementById(id);
+        if (li) { topbarActions.appendChild(li); }
+      });
+    }
+    setTimeout(portHeaderButtons, 0);
+  });
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

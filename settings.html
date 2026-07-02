@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Settings</title>
+<meta name="theme-color" content="#2B2640" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon-192.png" />
+<script src="./js/backend.config.js"></script>
+<script src="./js/backends/gas.backend.js"></script>
+<script src="./js/backends/java.backend.js"></script>
+<script src="./js/theme.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="./css/components/forms.css" />
+<link rel="stylesheet" href="./css/components/buttons.css" />
+<link rel="stylesheet" href="./css/components/cards.css" />
+<link rel="stylesheet" href="./css/components/badges.css" />
+<link rel="stylesheet" href="./css/components/modals.css" />
+<link rel="stylesheet" href="./css/app.css" />
+<link rel="stylesheet" href="./css/components/utilities.css" />
+<link rel="stylesheet" href="./css/breakpoints.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h2>Student Register</h2>
+      <div class="brand-sub">Management System</div>
+    </div>
+    <div class="sidebar-greeting" id="side_greeting" hidden></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="./index.html"><i class="fa fa-home"></i> Dashboard</a>
+      <a class="nav-item" href="./student.html"><i class="fa fa-user-graduate"></i> Student List</a>
+      <a class="nav-item" href="./category.html"><i class="fa fa-layer-group"></i> Category List</a>
+      <div class="nav-section-label" style="margin-top:8px;">Account</div>
+      <a class="nav-item active" href="./settings.html"><i class="fa fa-cog"></i> Settings</a>
+      <a class="nav-item" href="#" data-action="change-password"><i class="fa fa-key"></i> Change Password</a>
+
+      <button class="nav-item danger" id="side_signout_btn" hidden><i class="fa fa-sign-out-alt"></i> Sign Out</button>
+    </nav>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar_overlay" aria-hidden="true"></div>
+
+  <!-- ── Main content ── -->
+  <div class="main-content">
+
+    <header class="topbar">
+      <button class="topbar-menu-btn" id="menu_btn"><i class="fa fa-bars"></i></button>
+      <span class="topbar-title">Settings</span>
+    </header>
+
+    <div class="settings-body">
+
+      <!-- Backend section (hidden per original) -->
+      <div class="settings-section" style="display:none;" aria-hidden="true">
+        <h3>Backend</h3>
+        <label class="backend-option" id="opt_gas">
+          <input type="radio" name="backend" value="GAS" />
+          <div>
+            <div class="opt-label">Google Sheets</div>
+            <div class="opt-sub">Data stored in a Google Sheet via Apps Script</div>
+          </div>
+        </label>
+        <label class="backend-option" id="opt_java">
+          <input type="radio" name="backend" value="JAVA" />
+          <div>
+            <div class="opt-label">Java API</div>
+            <div class="opt-sub">Not implemented yet — selecting this will show empty data until it's wired up</div>
+          </div>
+        </label>
+        <div class="status-row">
+          <span>Current backend</span>
+          <strong id="status_current">—</strong>
+        </div>
+        <div class="status-row">
+          <span>Connection status</span>
+          <span class="status-pill unknown" id="status_pill">Checking…</span>
+        </div>
+      </div>
+
+      <!-- Theme section -->
+      <div class="settings-section">
+        <h3>Theme</h3>
+        <div class="status-row" style="margin-bottom:14px;">
+          <span>Current theme</span>
+          <strong id="status_theme">—</strong>
+        </div>
+        <div class="theme-swatches" id="settings_theme_swatches" style="justify-content:flex-start;gap:12px;flex-wrap:wrap;"></div>
+      </div>
+
+      <!-- Account section -->
+      <div class="settings-section">
+        <h3>Account</h3>
+        <div class="status-row">
+          <span>Signed in as</span>
+          <strong id="status_user">—</strong>
+        </div>
+        <div class="status-row" id="row_session_id" style="display:none;">
+          <span>Session ID</span>
+          <span id="status_session_id" style="font-family:monospace;font-size:11px;color:#999;"></span>
+        </div>
+        <div class="status-row" id="row_login_at" style="display:none;">
+          <span>Signed in at</span>
+          <span id="status_login_at" style="font-size:12px;color:#666;"></span>
+        </div>
+        <div class="status-row" id="row_last_active" style="display:none;">
+          <span>Last activity</span>
+          <span id="status_last_active" style="font-size:12px;color:#666;"></span>
+        </div>
+        <div class="status-row" id="row_expires" style="display:none;">
+          <span>Session expires</span>
+          <span id="status_expires" style="font-size:12px;color:#666;"></span>
+        </div>
+        <div class="status-row" id="row_remember" style="display:none;">
+          <span>Remember Me</span>
+          <span id="status_remember" style="font-size:12px;"></span>
+        </div>
+        <div style="margin-top:14px;">
+          <button id="btn_change_pw" onclick="openChangePwInSettings()"
+            style="width:100%;padding:11px;background:linear-gradient(135deg,#2B2640 0%,#6C63FF 100%);
+                   color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;
+                   cursor:pointer;font-family:inherit;">
+            Change Password
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="__loader__"><span>Loading...</span></div>
+<div id="__toast__"></div>
+
+<script src="./js/globals.shim.js"></script>
+<script src="./js/nav.js"></script>
+<script src="./js/app-polish.js"></script>
+<script>
+  var radios = document.querySelectorAll('input[name="backend"]');
+
+  function refreshSelectedUI() {
+    var active = BACKEND_CONFIG.ACTIVE;
+    radios.forEach(function (r) { r.checked = (r.value === active); });
+    document.getElementById('opt_gas').classList.toggle('selected', active === 'GAS');
+    document.getElementById('opt_java').classList.toggle('selected', active === 'JAVA');
+    document.getElementById('status_current').textContent =
+      active === 'GAS' ? 'Google Sheets' : (active === 'JAVA' ? 'Java API' : active);
+    checkConnection();
+  }
+
+  function checkConnection() {
+    var pill = document.getElementById('status_pill');
+    pill.className = 'status-pill unknown';
+    pill.textContent = 'Checking…';
+    var backend = getActiveBackend();
+    if (!backend) { pill.className = 'status-pill warn'; pill.textContent = 'Not available'; return; }
+    backend.select("SELECT * FROM category", function (rs) {
+      pill.className = 'status-pill ok';
+      pill.textContent = 'Connected';
+    });
+    setTimeout(function () {
+      if (pill.textContent === 'Checking…') {
+        pill.className = 'status-pill warn';
+        pill.textContent = 'Not implemented yet';
+      }
+    }, 4000);
+  }
+
+  radios.forEach(function (r) {
+    r.addEventListener('change', function () { setActiveBackend(r.value); refreshSelectedUI(); });
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    refreshSelectedUI();
+
+    function renderSettingsSwatches() {
+      var container = document.getElementById('settings_theme_swatches');
+      if (!container) return;
+      var current = ThemeManager.getStoredThemeName();
+      container.innerHTML = '';
+      Object.keys(ThemeManager.THEMES).forEach(function (key) {
+        var theme = ThemeManager.THEMES[key];
+        var swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = 'theme-swatch tap-target-icon tap-target-icon--swatch' + (key === current ? ' selected' : '');
+        swatch.style.background = theme.color;
+        swatch.title = theme.label;
+        swatch.setAttribute('aria-label', theme.label);
+        swatch.addEventListener('click', function () { ThemeManager.setTheme(key); renderSettingsSwatches(); updateThemeLabel(); });
+        container.appendChild(swatch);
+      });
+      var autoSwatch = document.createElement('button');
+      autoSwatch.type = 'button';
+      autoSwatch.className = 'theme-swatch theme-swatch-auto tap-target-icon tap-target-icon--swatch' + (current === 'auto' ? ' selected' : '');
+      autoSwatch.title = 'Auto (follow system)';
+      autoSwatch.setAttribute('aria-label', 'Auto');
+      autoSwatch.addEventListener('click', function () { ThemeManager.setTheme('auto'); renderSettingsSwatches(); updateThemeLabel(); });
+      container.appendChild(autoSwatch);
+    }
+
+    function updateThemeLabel() {
+      var themeName = ThemeManager.getStoredThemeName();
+      var themeLabel = (themeName === 'auto') ? 'Auto'
+        : (ThemeManager.THEMES[themeName] && ThemeManager.THEMES[themeName].label) || themeName;
+      document.getElementById('status_theme').textContent = themeLabel;
+    }
+
+    updateThemeLabel();
+    renderSettingsSwatches();
+    document.getElementById('status_user').textContent = isLoggedIn() ? currentUserName() : 'Guest (not signed in)';
+
+    // Session info display
+    if (window.SessionManager) {
+      var info = window.SessionManager.info();
+      if (info) {
+        function showRow(rowId, valId, val) {
+          document.getElementById(rowId).style.display = '';
+          document.getElementById(valId).textContent = val;
+        }
+        showRow('row_session_id',   'status_session_id',  info.sessionId.slice(0,12) + '…');
+        showRow('row_login_at',     'status_login_at',    info.loginAt);
+        showRow('row_last_active',  'status_last_active', info.lastActivity);
+        showRow('row_expires',      'status_expires',     info.expiresAt);
+        showRow('row_remember',     'status_remember',    info.rememberMe ? '✅ On (30 days)' : '❌ Off (session only)');
+      }
+    }
+
+    // Sidebar greeting + signout
+    var greetEl = document.getElementById('side_greeting');
+    var signoutEl = document.getElementById('side_signout_btn');
+    if (isLoggedIn()) {
+      if (greetEl) { greetEl.textContent = 'Hi, ' + currentUserName(); greetEl.hidden = false; }
+      if (signoutEl) { signoutEl.hidden = false; signoutEl.addEventListener('click', function(){ signOut(); }); }
+    }
+
+    // Sidebar/hamburger toggle is wired centrally in js/nav.js — do not duplicate here.
+  });
+</script>
+<!-- Change Password Modal (loaded from login.html as iframe-like overlay) -->
+<div id="modal-changepw" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <button onclick="closeChangePw()" class="modal-close">×</button>
+    <h3>Change Password</h3>
+    <p class="sub">Update your account password.</p>
+
+    <div class="modal-field">
+      <label>Current Password</label>
+      <input type="password" id="cp-current" placeholder="Current password"/>
+    </div>
+    <div class="modal-field">
+      <label>New Password</label>
+      <input type="password" id="cp-new" placeholder="At least 6 characters" oninput="cpStrength(this.value)"/>
+      <div class="pw-strength-row">
+        <div id="cps1" class="pw-seg"></div>
+        <div id="cps2" class="pw-seg"></div>
+        <div id="cps3" class="pw-seg"></div>
+        <div id="cps4" class="pw-seg"></div>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Confirm New Password</label>
+      <input type="password" id="cp-confirm" placeholder="Repeat new password"/>
+    </div>
+    <button onclick="doChangePw()" class="modal-btn">
+      Update Password
+    </button>
+    <div id="cp-msg" class="modal-msg"></div>
+  </div>
+</div>
+
+<script>
+  // ── Change Password ──
+  // Note: sha256Local() is provided by globals.shim.js (loaded in <head>).
+  // This avoids duplicating the SHA-256 implementation and ensures the
+  // pure-JS fallback (sha256PureJS) is used automatically when SubtleCrypto
+  // is unavailable (e.g. file:// protocol, older browsers).
+
+  function openChangePwInSettings() { document.getElementById('modal-changepw').style.display = 'flex'; }
+
+  function closeChangePw() {
+    document.getElementById('modal-changepw').style.display = 'none';
+    ['cp-current','cp-new','cp-confirm'].forEach(function(id){ document.getElementById(id).value = ''; });
+    var m = document.getElementById('cp-msg');
+    m.textContent = ''; m.style.display = 'none';
+    cpStrength('');
+  }
+
+  document.getElementById('modal-changepw').addEventListener('click', function(e) {
+    if (e.target === this) closeChangePw();
+  });
+
+  function cpStrength(pw) {
+    var score = 0;
+    if (pw.length >= 6)  score++;
+    if (pw.length >= 10) score++;
+    if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    var c = ['#e74c3c','#e67e22','#f1c40f','#27ae60'];
+    for (var i = 1; i <= 4; i++) {
+      var s = document.getElementById('cps' + i);
+      if (s) s.style.background = i <= score ? c[score - 1] : '#eee';
+    }
+  }
+
+  function doChangePw() {
+    var cur  = document.getElementById('cp-current').value;
+    var npw  = document.getElementById('cp-new').value;
+    var conf = document.getElementById('cp-confirm').value;
+    var msg  = document.getElementById('cp-msg');
+
+    function _m(t, type) {
+      msg.textContent = t;
+      msg.className   = '';
+      msg.style.display    = 'block';
+      msg.style.background = type === 'error' ? '#fdecea' : '#e3f7e9';
+      msg.style.color      = type === 'error' ? '#c0392b' : '#1d8a4a';
+    }
+
+    if (!cur) { _m('Enter your current password.', 'error'); return; }
+    if (!npw) { _m('Enter a new password.', 'error'); return; }
+    if (npw.length < 6) { _m('Password must be at least 6 characters.', 'error'); return; }
+    if (npw !== conf)   { _m('New passwords do not match.', 'error'); return; }
+
+    var session  = window.SessionManager && window.SessionManager.get();
+    var username = session ? session.username : localStorage.getItem('pwa_last_user');
+    if (!username) { _m('No active session — please sign in again.', 'error'); return; }
+
+    // Delegate to the shared sha256Local() defined in globals.shim.js.
+    // It uses SubtleCrypto when available and falls back to sha256PureJS.
+    if (typeof window.sha256Local !== 'function') {
+      _m('Crypto helper not loaded — please refresh the page.', 'error');
+      return;
+    }
+
+    window.sha256Local(cur).then(function(curHash) {
+      var users = {};
+      try { users = JSON.parse(localStorage.getItem('pwa_users') || '{}'); } catch(e) {}
+      if (!users[username])                          { _m('Account not found.', 'error'); return; }
+      if (users[username].password !== curHash)      { _m('Current password is incorrect.', 'error'); return; }
+
+      return window.sha256Local(npw).then(function(newHash) {
+        users[username].password = newHash;
+        try { localStorage.setItem('pwa_users', JSON.stringify(users)); } catch(e) {}
+
+        // Push to GAS backend if available
+        var backend = window.getActiveBackend && window.getActiveBackend();
+        if (backend && typeof backend.changePassword === 'function') {
+          backend.changePassword(username, newHash, function(r) {
+            console.log('[CHANGE-PW GAS]', r);
+          });
+        }
+
+        _m('Password updated successfully!', 'success');
+        setTimeout(closeChangePw, 1800);
+      });
+    }).catch(function(e) {
+      console.error('doChangePw error:', e);
+      _m('An error occurred. Please try again.', 'error');
+    });
+  }
+</script>
+</body>
+</html>

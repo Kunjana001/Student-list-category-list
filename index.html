@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>App</title>
+<meta name="theme-color" content="#2B2640" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon-192.png" />
+<script src="./js/backend.config.js"></script>
+<script src="./js/backends/gas.backend.js"></script>
+<script src="./js/backends/java.backend.js"></script>
+<script src="./js/theme.js"></script>
+<link rel="stylesheet" href="./css/components/buttons.css" />
+<link rel="stylesheet" href="./css/components/cards.css" />
+<link rel="stylesheet" href="./css/app.css" />
+<link rel="stylesheet" href="./css/components/utilities.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h2 id="app_title">Student Register</h2>
+      <div class="brand-sub">Management System</div>
+    </div>
+
+    <div class="sidebar-greeting" id="greeting" hidden></div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active" href="./index.html">
+        <i class="fa fa-home"></i> Dashboard
+      </a>
+      <a class="nav-item" href="./student.html">
+        <i class="fa fa-user-graduate"></i> Student List
+      </a>
+      <a class="nav-item" href="./category.html">
+        <i class="fa fa-layer-group"></i> Category List
+      </a>
+
+      <div class="nav-section-label" style="margin-top:8px;">Account</div>
+      <a class="nav-item" href="./settings.html">
+        <i class="fa fa-cog"></i> Settings
+      </a>
+      <a class="nav-item success" id="signin_btn" href="./login.html" hidden>
+        <i class="fa fa-sign-in-alt"></i> Sign In / Register
+      </a>
+      <a class="nav-item" href="#" data-action="change-password"><i class="fa fa-key"></i> Change Password</a>
+
+      <button class="nav-item danger" id="signout_btn" hidden>
+        <i class="fa fa-sign-out-alt"></i> Sign Out
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebar_overlay" aria-hidden="true"></div>
+
+  <!-- ── Main content ── -->
+  <div class="main-content">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="topbar-menu-btn" id="menu_btn" aria-label="Menu">
+        <i class="fa fa-bars"></i>
+      </button>
+      <span class="topbar-title">Dashboard</span>
+    </header>
+
+    <!-- Dashboard cards -->
+    <div class="dashboard-cards" id="dashboard_cards">
+      <div class="dash-card" onclick="window.location='./student.html'">
+        <span class="dash-value" id="dash_students">—</span>
+        <span class="dash-label">Students</span>
+      </div>
+      <div class="dash-card" onclick="window.location='./category.html'">
+        <span class="dash-value" id="dash_categories">—</span>
+        <span class="dash-label">Categories</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FA icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<script src="./js/globals.shim.js"></script>
+<script src="./js/nav.js"></script>
+<script src="./js/app-polish.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var greeting   = document.getElementById('greeting');
+    var signinBtn  = document.getElementById('signin_btn');
+    var signoutBtn = document.getElementById('signout_btn');
+    var titleEl    = document.getElementById('app_title');
+
+    if (titleEl && window.APP_NAME) titleEl.textContent = APP_NAME;
+
+    if (isLoggedIn()) {
+      greeting.textContent = 'Hi, ' + currentUserName();
+      greeting.hidden = false;
+      signoutBtn.hidden = false;
+      signoutBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        signOut();
+      });
+    } else {
+      signinBtn.hidden = false;
+    }
+
+    loadDashboardCards();
+    // Sidebar/hamburger toggle is wired centrally in js/nav.js — do not duplicate here.
+  });
+
+  function loadDashboardCards() {
+    select("SELECT * FROM student", function (rs) {
+      document.getElementById('dash_students').textContent = rs.rows.length;
+    });
+    select("SELECT * FROM category", function (rs) {
+      document.getElementById('dash_categories').textContent = rs.rows.length;
+    });
+  }
+  // Service worker registration is centralized in js/nav.js (runs on every
+  // page, not just index.html — see release audit fix).
+</script>
+</body>
+</html>

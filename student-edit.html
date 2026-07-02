@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Edit Student</title>
+<meta name="theme-color" content="#2B2640" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon-192.png" />
+<script src="./js/backend.config.js"></script>
+<script src="./js/backends/gas.backend.js"></script>
+<script src="./js/backends/java.backend.js"></script>
+<script src="./js/theme.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.min.js"></script>
+<link rel="stylesheet" href="./css/components/forms.css" />
+<link rel="stylesheet" href="./css/components/buttons.css" />
+<link rel="stylesheet" href="./css/components/cards.css" />
+<link rel="stylesheet" href="./css/components/badges.css" />
+<link rel="stylesheet" href="./css/components/modals.css" />
+<link rel="stylesheet" href="./css/app.css" />
+<link rel="stylesheet" href="./css/components/utilities.css" />
+<link rel="stylesheet" href="./css/breakpoints.css" />
+</head>
+<body>
+
+  <!-- Auth guard: nav.js calls requireLogin() via globals.shim.js — single source of truth -->
+
+  <div class="detail-topbar">
+    <a href="./student-view.html" id="btn_back" aria-label="Back"><i class="fas fa-arrow-left"></i></a>
+    <h1 id="edit_details_title">Edit Student</h1>
+  </div>
+
+  <div class="detail-page-wrap">
+    <div class="popup_container">
+
+      <div class="form-group" hidden>
+        <label class="form-control-label">Student Id</label>
+        <input type="text" id="student_id" class="form-control" value="0" readonly>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Class</label>
+        <select id="class_id" class="form-control">
+          <option value="0">Select Class</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Name</label>
+        <input type="text" id="name" class="form-control" placeholder="Please Enter Name" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Roll Number</label>
+        <input type="text" id="roll_number" class="form-control" placeholder="Please Enter Roll Number" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Mobile</label>
+        <input type="text" id="mobile" class="form-control" placeholder="Please Enter Mobile" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Email</label>
+        <input type="text" id="email" class="form-control" placeholder="Please Enter Email" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Parent Mobile</label>
+        <input type="text" id="parent_mobile" class="form-control" placeholder="Please Enter Parent Mobile" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Telegram</label>
+        <input type="text" id="telegram" class="form-control" placeholder="Please Enter Telegram" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Parent Email</label>
+        <input type="text" id="parent_email" class="form-control" placeholder="Please Enter Parent Email" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-control-label">Organization</label>
+        <select id="institution_id" class="form-control">
+          <option value="0">Select Organization</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="row" style="margin-top:.5rem;">
+      <div class="col" id="save_div" style="display:none;">
+        <div class="form-group">
+          <button style="background-color:var(--app-theme-color);color:aliceblue;font-weight:bolder;" class="form-control" id="save_data">Save</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="form-group">
+          <button style="background-color:var(--app-theme-color);color:aliceblue;font-weight:bolder;" class="form-control" id="add_edit_footer_close">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="__loader__"><span>Loading...</span></div>
+  <div id="__toast__"></div>
+
+  <script src="./js/globals.shim.js"></script>
+  <script src="./js/nav.js"></script>
+  <script src="./js/app-polish.js"></script>
+  <script src="./js/Student.script.js"></script>
+  <script>
+    // ── Page-mode bootstrap for the single-student edit page ──
+    // StudentHTML.script.js is intentionally not loaded here (see student-view.html
+    // for the same reasoning) — we only need the add/edit form bootstrap.
+    document.addEventListener('DOMContentLoaded', function () {
+
+      window.getAppMode = function(){ return MODE_LOCAL_DB; };
+
+      setErrorHandler( 'Student' );
+
+      if ( getAppMode() == MODE_LOCAL_DB ) {
+        openDatabase();
+      }
+
+      var studentScript = StudentScript.getInstance();
+
+      // ADD_EDIT_MODE was already set to UPDATE_DATA by onClickEditIcon()
+      // in js/Student.script.js before navigating to this page.
+      studentScript.bindFormEventHandlers();
+      studentScript.onAddEditDocumentReady();
+    });
+  </script>
+</body>
+</html>
